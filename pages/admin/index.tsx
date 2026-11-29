@@ -6,10 +6,11 @@ import {
 } from "../../components/admin/ui";
 
 interface Stats {
-  users: { total: number; last7: number; last30: number;
-           recent: { email: string | null; created_at: string; last_sign_in_at: string | null }[] } | null;
+  users: { total: number; unconfirmed: number; last7: number; last30: number;
+           recent: { email: string | null; created_at: string; last_sign_in_at: string | null;
+                     confirmed: boolean }[] } | null;
   downloads: { available: boolean; total: number; last7: number; last30: number;
-               botsExcluded: number;
+               botsExcluded: number; otherDevices: number; repeats: number;
                daily: { date: string; count: number }[];
                sources: { source: string; count: number }[];
                referrers: { referrer: string; count: number }[] } | null;
@@ -23,8 +24,15 @@ interface Stats {
   licenses: { total: number; active: number; purchased30: number } | null;
 }
 
+/**
+ * The last numbers this tab loaded. Coming back to the Overview from Licences
+ * or Customers draws these at once and refreshes underneath, instead of
+ * showing grey boxes for figures that were on screen a moment ago.
+ */
+let lastStats: Stats | null = null;
+
 export default function AdminOverview() {
-  const [stats, setStats] = useState<Stats | null>(null);
+  const [stats, setStats] = useState<Stats | null>(lastStats);
   const [failed, setFailed] = useState(false);
 
   const load = useCallback(async () => {
@@ -32,7 +40,9 @@ export default function AdminOverview() {
     try {
       const res = await adminFetch("/api/admin/stats");
       if (!res?.ok) return setFailed(true);
-      setStats(await res.json());
+      const fresh: Stats = await res.json();
+      lastStats = fresh;
+      setStats(fresh);
     } catch {
       setFailed(true);
     }
@@ -72,16 +82,20 @@ export default function AdminOverview() {
         <StatTile
           label="Accounts"
           value={stats?.users ? String(stats.users.total) : "—"}
-          sub={stats?.users ? `+${stats.users.last7} this week` : undefined}
+          // Confirmed addresses only. The ones that never confirmed are named
+          // here so the gap from Supabase's own user count is explained.
+          sub={stats?.users
+            ? `+${stats.users.last7} this week${stats.users.unconfirmed > 0 ? ` · ${stats.users.unconfirmed} never confirmed` : ""}`
+            : undefined}
           loading={loading}
         />
         <StatTile
-          label="Downloads"
+          label="Mac downloads"
           value={stats?.downloads?.available ? String(stats.downloads.total) : "—"}
-          // The bot figure stays visible so a sudden gap between the two
-          // numbers reads as "scanner", not "the counter broke".
+          // What was left out stays visible, so a gap between this and the raw
+          // table reads as "scanner", not "the counter broke".
           sub={stats?.downloads?.available
-            ? `+${stats.downloads.last7} this week · ${stats.downloads.botsExcluded} bot hits excluded`
+            ? `+${stats.downloads.last7} this week · left out: ${stats.downloads.botsExcluded} bots, ${stats.downloads.otherDevices} not on a Mac, ${stats.downloads.repeats} repeat clicks`
             : undefined}
           loading={loading}
         />
@@ -121,8 +135,8 @@ export default function AdminOverview() {
           {loading ? <Skeleton /> : (
             <>
               <ul className="flex flex-col gap-3">
-                <FunnelRow label="Downloads" value={stats?.downloads?.available ? stats.downloads.last30 : null} />
-                <FunnelRow label="Accounts created" value={stats?.users?.last30 ?? null} />
+                <FunnelRow label="Mac downloads" value={stats?.downloads?.available ? stats.downloads.last30 : null} />
+                <FunnelRow label="Accounts confirmed" value={stats?.users?.last30 ?? null} />
                 <FunnelRow label="Purchases" value={stats?.licenses?.purchased30 ?? null} />
               </ul>
               {/*
@@ -167,7 +181,7 @@ export default function AdminOverview() {
                 <p className="text-xs font-medium text-neutral-400 dark:text-neutral-500 mb-2.5">Referrer</p>
                 <BreakdownList
                   rows={(stats?.downloads?.referrers ?? []).map((r) => ({ label: r.referrer, count: r.count }))}
-                  empty="No referrers recorded. Most downloads are direct."
+                  empty="No outside site linked straight to the download. This site's own pages are left out."
                 />
               </div>
             </div>
@@ -182,8 +196,7 @@ export default function AdminOverview() {
             <SetupHint>Run <Code>sql/admin-dashboard.sql</Code> to enable version tracking.</SetupHint>
           ) : stats.health.versions.length === 0 ? (
             <p className="text-xs text-neutral-400 dark:text-neutral-500">
-              No devices have checked in yet. Versions appear once customers run a build that
-              reports one.
+              No devices have checked in yet.
             </p>
           ) : (
             <BreakdownList rows={stats.health.versions.map((v) => ({ label: v.version, count: v.count }))} />
@@ -228,6 +241,9 @@ export default function AdminOverview() {
                 <li key={`${u.email}-${u.created_at}`} className="flex items-center justify-between gap-3">
                   <span className="text-xs text-neutral-600 dark:text-neutral-400 truncate">
                     {u.email ?? <span className="text-neutral-300 dark:text-neutral-600">no email</span>}
+                    {!u.confirmed && (
+                      <span className="ml-2 text-neutral-400 dark:text-neutral-500">not confirmed</span>
+                    )}
                   </span>
                   <span className="text-xs text-neutral-400 dark:text-neutral-500 whitespace-nowrap tabular-nums">
                     {formatDate(u.created_at, false)}

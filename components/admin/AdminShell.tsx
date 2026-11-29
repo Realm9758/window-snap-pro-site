@@ -40,13 +40,30 @@ export async function adminFetch(path: string, init?: RequestInit): Promise<Resp
  * Resolves whether the signed-in user is the admin, by asking the API rather
  * than trusting anything the browser knows.
  */
+
+/**
+ * The user id the API last confirmed as admin, kept for the life of the tab.
+ *
+ * Every admin page mounts its own frame, so without this each click between
+ * Overview, Licences and Customers blanked the screen for another round trip.
+ * It only decides whether to draw the frame: every data route still checks the
+ * caller itself, so a stale value here can show an empty frame and nothing more.
+ */
+let confirmedAdminId: string | null = null;
+
 export function useAdminGate() {
   const router = useRouter();
   const { user, loading } = useAuth();
-  const [access, setAccess] = useState<Access>("checking");
+  const [access, setAccess] = useState<Access>(
+    () => (user && confirmedAdminId === user.id ? "allowed" : "checking")
+  );
+
+  const userId = user?.id ?? null;
 
   const check = useCallback(async () => {
-    const res = await adminFetch("/api/admin/stats");
+    // /api/admin/me checks identity only. This used to call the stats route,
+    // which ran every dashboard query to answer a yes or no question.
+    const res = await adminFetch("/api/admin/me");
     // No session: the redirect effect below handles it. Access stays
     // unresolved so nothing renders in the meantime.
     if (!res) return;
@@ -55,16 +72,19 @@ export function useAdminGate() {
     // Anything other than a success is treated as not-allowed, so a failing
     // API can never fall through into the admin interface.
     if (!res.ok) return setAccess("error");
+    confirmedAdminId = userId;
     setAccess("allowed");
-  }, []);
+  }, [userId]);
 
   useEffect(() => {
     if (!loading && !user) router.replace("/login?redirect=/admin");
   }, [user, loading, router]);
 
   useEffect(() => {
-    if (user) check().catch(() => setAccess("error"));
-  }, [user, check]);
+    if (!userId) return;
+    if (confirmedAdminId === userId) return setAccess("allowed");
+    check().catch(() => setAccess("error"));
+  }, [userId, check]);
 
   return { access, retry: () => { setAccess("checking"); check().catch(() => setAccess("error")); } };
 }

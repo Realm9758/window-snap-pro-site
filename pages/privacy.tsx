@@ -109,7 +109,7 @@ export default function Privacy() {
                 <p>We share your data only with the following third-party services, which are necessary to operate the product:</p>
                 <ul className="list-disc list-inside flex flex-col gap-1.5 pl-2">
                   <li><strong className="text-neutral-800 dark:text-neutral-200">Stripe</strong> handles payment processing and billing. Governed by <a href="https://stripe.com/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Stripe&apos;s Privacy Policy</a>.</li>
-                  <li><strong className="text-neutral-800 dark:text-neutral-200">Supabase</strong> hosts the account and licence database. Data is stored in the EU (Ireland). Governed by <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Supabase&apos;s Privacy Policy</a>.</li>
+                  <li><strong className="text-neutral-800 dark:text-neutral-200">Supabase</strong> hosts the account and licence database. Data is stored in the EU (Frankfurt, Germany). Governed by <a href="https://supabase.com/privacy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Supabase&apos;s Privacy Policy</a>.</li>
                   <li><strong className="text-neutral-800 dark:text-neutral-200">Vercel</strong> hosts this website. Governed by <a href="https://vercel.com/legal/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">Vercel&apos;s Privacy Policy</a>.</li>
                 </ul>
                 <p>We do not share your data with advertisers, data brokers, or any other parties.</p>
