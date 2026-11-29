@@ -38,7 +38,7 @@ scatters. Redock puts it back.
 
 ## Commercial
 
-- **£19, one time.** Not a subscription. Three Macs, all future updates.
+- **£4.99, one time.** Not a subscription. Three Macs, all future updates.
 - 14-day free trial of everything Pro. No card, no account, runs locally.
 - Stripe Checkout in `payment` mode. Licence keys `RDK-XXXX-XXXX-XXXX`
   (`WSP-` keys predate the rename and remain valid forever).
