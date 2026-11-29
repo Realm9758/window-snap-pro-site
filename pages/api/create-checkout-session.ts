@@ -28,6 +28,10 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       success_url: `${APP_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${APP_URL}/pricing`,
       ...(email ? { customer_email: email } : {}),
+      // A one-time payment creates no Stripe customer unless asked to. Without
+      // one, the licence has no customer id, so the "Manage" page's billing
+      // portal answers "No purchase found" to someone who just paid.
+      customer_creation: "always",
       // `payment` mode has no subscription object, so metadata rides on the
       // PaymentIntent. The webhook reads it from there.
       payment_intent_data: {

@@ -133,15 +133,24 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           currency: session.currency ?? null,
         });
 
+        // Thrown, not skipped: the buyer has been charged, so this event must
+        // be delivered again until the licence exists. The catch below answers
+        // 500 for it and Stripe retries for up to three days. The session-id
+        // guard above makes a retry after a late success harmless.
         if (!created) {
-          console.error("[webhook] createLicense failed for session", session.id);
-          break;
+          throw new Error(`createLicense failed for session ${session.id}`);
         }
 
-        // Fire-and-forget email
-        sendLicenseEmail(email, licenseKey, created.id).catch((e) =>
-          console.error("[webhook] sendLicenseEmail error:", e)
-        );
+        // Awaited. A serverless function can be frozen the moment the response
+        // is sent, and an email still in flight at that point is simply lost
+        // while the success page tells the buyer it is on its way. A failed
+        // send is logged and not retried through Stripe: the licence exists
+        // and the success page shows the key.
+        try {
+          await sendLicenseEmail(email, licenseKey, created.id);
+        } catch (e) {
+          console.error("[webhook] sendLicenseEmail error:", e);
+        }
         break;
       }
 
@@ -151,26 +160,24 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       // by a refund. Without this a refunded customer keeps Pro forever.
       case "charge.refunded":
       case "charge.dispute.created": {
-        const charge =
-          event.type === "charge.refunded"
-            ? (event.data.object as Stripe.Charge)
-            : ((event.data.object as Stripe.Dispute).charge as Stripe.Charge | string);
-
-        const customerId =
-          typeof charge === "string"
-            ? null
-            : ((charge.customer as string) ?? null);
-        if (!customerId) break;
-
-        // Partial refunds shouldn't revoke access.
-        if (event.type === "charge.refunded" && typeof charge !== "string") {
-          if (charge.amount_refunded < charge.amount) {
-            console.log("[webhook] partial refund, licence left active:", charge.id);
-            break;
-          }
+        // A dispute event carries the charge as a bare id, so it has to be
+        // fetched. The old code only handled an expanded charge object, which
+        // a webhook never sends: no dispute ever revoked anything.
+        let charge: Stripe.Charge;
+        if (event.type === "charge.refunded") {
+          charge = event.data.object as Stripe.Charge;
+        } else {
+          const disputed = (event.data.object as Stripe.Dispute).charge;
+          charge = typeof disputed === "string" ? await stripe.charges.retrieve(disputed) : disputed;
         }
 
-        const licence = await getLicenseByCustomerId(customerId);
+        // Partial refunds shouldn't revoke access.
+        if (event.type === "charge.refunded" && charge.amount_refunded < charge.amount) {
+          console.log("[webhook] partial refund, licence left active:", charge.id);
+          break;
+        }
+
+        const licence = await licenceForCharge(charge);
         if (!licence) break;
         await updateLicense(licence.id, {
           subscription_status: event.type === "charge.refunded" ? "refunded" : "disputed",
@@ -235,11 +242,52 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         break;
     }
   } catch (err) {
-    console.error("[webhook] handler error:", err);
-    // Still return 200 so Stripe does not retry endlessly for bugs in our code
+    console.error("[webhook] handler error:", event.type, err);
+
+    // Three events must not be lost: a purchase that produced no licence, and
+    // a refund or dispute that revoked nothing. Each is safe to deliver twice,
+    // so they answer 500 and Stripe retries. Everything else still answers 200,
+    // so a bug in a handler that does not matter cannot make Stripe retry for
+    // days and then disable the endpoint.
+    if (RETRYABLE_EVENTS.includes(event.type)) {
+      return res.status(500).json({ received: false });
+    }
   }
 
   return res.status(200).json({ received: true });
+}
+
+const RETRYABLE_EVENTS = ["checkout.session.completed", "charge.refunded", "charge.dispute.created"];
+
+/**
+ * The Redock licence a charge paid for, or null if it paid for something else.
+ *
+ * A one-time checkout creates no Stripe customer unless asked to, so the
+ * licence row's customer id was null and matching a refund on the customer
+ * found nothing: a refunded buyer kept Pro. The charge's payment leads to its
+ * checkout session, and the session id is stored on the licence.
+ *
+ * This account also sells other products, and their refunds arrive here too.
+ * A session that is not Redock's ends the search, so another product's refund
+ * can never switch off a Redock licence.
+ */
+async function licenceForCharge(charge: Stripe.Charge) {
+  const paymentIntent =
+    typeof charge.payment_intent === "string" ? charge.payment_intent : charge.payment_intent?.id;
+
+  if (paymentIntent) {
+    const sessions = await stripe.checkout.sessions.list({ payment_intent: paymentIntent, limit: 1 });
+    const session = sessions.data[0];
+    if (session) {
+      if (session.metadata?.product !== "window_snap_pro") return null;
+      return getLicenseBySessionId(session.id);
+    }
+  }
+
+  // No checkout session behind this charge: a renewal from the subscription
+  // era, which was only ever matched on the customer.
+  const customerId = typeof charge.customer === "string" ? charge.customer : charge.customer?.id;
+  return customerId ? getLicenseByCustomerId(customerId) : null;
 }
 
 /**

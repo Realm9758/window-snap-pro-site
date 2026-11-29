@@ -34,7 +34,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     return res.status(400).json({ error: "Invalid session_id" });
   }
 
-  const license = await getLicenseBySessionId(session_id);
+  let license;
+  try {
+    license = await getLicenseBySessionId(session_id);
+  } catch (err) {
+    // The success page polls this route. A 503 keeps it polling; a 404 here
+    // would read as "the webhook has not fired yet", which is a different thing.
+    console.error("[license/by-session]", err instanceof Error ? err.message : err);
+    return res.status(503).json({ found: false, error: "Temporarily unavailable" });
+  }
 
   if (!license) {
     // Webhook may not have fired yet — caller should retry

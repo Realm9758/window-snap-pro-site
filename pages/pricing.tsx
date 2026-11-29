@@ -169,7 +169,7 @@ export default function Pricing() {
                   },
                   {
                     q: "Can I use my license on multiple Macs?",
-                    a: "Yes. One licence covers three Macs. You can free a slot by deactivating a device from the Manage licence page.",
+                    a: "Yes. One licence covers three Macs. To move it, open Redock's Settings on the Mac you are done with, go to License and choose Deactivate on This Mac. That seat is free straight away. If you no longer have that Mac, email raf@bhopstudio.com and we will free it for you.",
                   },
                   {
                     q: "What happens if I cancel?",

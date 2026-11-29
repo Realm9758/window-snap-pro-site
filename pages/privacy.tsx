@@ -75,7 +75,7 @@ export default function Privacy() {
                 </p>
                 <p>
                   <strong className="text-neutral-800 dark:text-neutral-200">Device identifier.</strong>{" "}
-                  The macOS app generates a random UUID the first time it activates a license. This is used only to track activation count (max 3 devices per license) and is never linked to any personal data beyond your license key.
+                  When you activate a licence, the macOS app sends your Mac&apos;s hardware identifier, the name you gave the computer, the Redock version and the macOS version. These are used to count activations (three Macs per licence), so that reinstalling macOS does not use up a second seat, and to tell us which versions are in use. They are stored against your licence and nothing else. Deactivating Redock on a Mac removes that Mac&apos;s record.
                 </p>
                 <p>
                   <strong className="text-neutral-800 dark:text-neutral-200">Clipboard data.</strong>{" "}

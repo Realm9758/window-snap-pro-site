@@ -30,7 +30,18 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     });
   }
 
-  const license = await getLicenseById(payload.licenseId);
+  let license;
+  try {
+    license = await getLicenseById(payload.licenseId);
+  } catch (err) {
+    // A database fault is not a verdict on the licence. Say so, so the buyer
+    // is told to try again and not that the link they just paid for is dead.
+    console.error("[license/redeem-link]", err instanceof Error ? err.message : err);
+    return res.status(503).json({
+      status: "server_error",
+      error: "The licence server is having trouble. Please try the link again in a minute, or use your licence key.",
+    });
+  }
   if (
     !license ||
     !license.active ||

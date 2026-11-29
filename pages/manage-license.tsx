@@ -243,7 +243,7 @@ export default function ManageLicense() {
                 custom={3} variants={fadeUp} initial="hidden" animate="show"
                 className="text-center text-sm text-neutral-400 dark:text-neutral-500 mt-8"
               >
-                Want to see your devices or billing?{" "}
+                Want to see your licence or billing?{" "}
                 <Link href="/login?redirect=/manage-license" className="text-accent hover:underline">
                   Log in
                 </Link>{" "}
