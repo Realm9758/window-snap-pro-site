@@ -41,8 +41,8 @@ const contentSecurityPolicy = [
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://js.stripe.com`,
   // framer-motion writes animation state to element style attributes.
   "style-src 'self' 'unsafe-inline'",
-  // data: covers the inline SVG icons; the one remote image is the VCL badge.
-  "img-src 'self' data: https://vibecodinglist.com",
+  // data: covers the inline SVG icons.
+  "img-src 'self' data:",
   "font-src 'self'",
   ["connect-src 'self' https://api.stripe.com", supabaseOrigin, supabaseSocket]
     .filter(Boolean)
