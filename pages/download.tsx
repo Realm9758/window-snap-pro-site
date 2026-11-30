@@ -66,11 +66,11 @@ export default function Download() {
                     Redock
                   </h2>
                   <div className="flex flex-wrap items-center gap-3 text-sm text-neutral-400 dark:text-neutral-500">
-                    <span>Version 1.9.3</span>
+                    <span>Version 1.9.4</span>
                     <span className="w-1 h-1 rounded-full bg-neutral-300 dark:bg-neutral-600" />
-                    <span>3.5 MB</span>
+                    <span>3.8 MB</span>
                     <span className="w-1 h-1 rounded-full bg-neutral-300 dark:bg-neutral-600" />
-                    <span>Released August 2026</span>
+                    <span>Released November 2026</span>
                   </div>
                 </div>
                 <motion.a
@@ -91,7 +91,7 @@ export default function Download() {
               {/* Meta row */}
               <div className="px-8 py-5 grid grid-cols-3 divide-x divide-neutral-100 dark:divide-neutral-800">
                 {[
-                  { label: "Version", value: "1.9.3" },
+                  { label: "Version", value: "1.9.4" },
                   { label: "Requires", value: "macOS 13+" },
                   { label: "Architecture", value: "Apple Silicon + Intel" },
                 ].map((item) => (
@@ -154,14 +154,15 @@ export default function Download() {
                     <path d="M13.78 4.22a.75.75 0 010 1.06l-7.25 7.25a.75.75 0 01-1.06 0L2.22 9.28a.75.75 0 011.06-1.06L6 10.94l6.72-6.72a.75.75 0 011.06 0z" />
                   </svg>
                 </span>
-                What&apos;s new in 1.9.3
+                What&apos;s new in 1.9.4
               </h3>
               <ul className="flex flex-col gap-2.5">
                 {[
-                  "Signed with a Developer ID and notarised by Apple: Redock opens normally on first launch",
-                  "Secure purchase links open Redock and activate this Mac automatically; the licence key remains available as a fallback",
-                  "Workspace, app-rule and Clipboard Pro prompts preview the result you asked for and can start the 14-day trial directly",
-                  "Includes the update checks, Launch at Login default and expanded window actions introduced in 1.9 to 1.9.2",
+                  "App Rules apply every time Redock starts, not only after opening their settings",
+                  "A newly saved layout restores itself when its displays are connected again",
+                  "Clipboard items paste into the app you were working in",
+                  "Deactivating a licence frees its seat straight away, so it can move to a new Mac",
+                  "The Licence pane starts the 14-day trial directly and shows the current price",
                 ].map((note) => (
                   <li key={note} className="flex items-start gap-3 text-sm text-neutral-600 dark:text-neutral-400">
                     <svg className="w-4 h-4 text-neutral-300 dark:text-neutral-600 flex-shrink-0 mt-0.5" viewBox="0 0 16 16" fill="currentColor">

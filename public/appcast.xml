@@ -28,6 +28,32 @@
     <language>en</language>
 
     <item>
+      <title>Version 1.9.4</title>
+      <pubDate>Mon, 30 Nov 2026 09:29:29 +0000</pubDate>
+      <sparkle:version>14</sparkle:version>
+      <sparkle:shortVersionString>1.9.4</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>13.0</sparkle:minimumSystemVersion>
+      <link>https://bhopstudio.com/redock/changelog</link>
+      <description><![CDATA[
+        <ul>
+          <li>App Rules now apply every time Redock starts, not only after you had opened their settings.</li>
+          <li>A newly saved layout restores itself when its displays are connected again.</li>
+          <li>Picking a clipboard item pastes into the app you were working in.</li>
+          <li>Deactivating a licence on one Mac frees that seat straight away, so it can move to a new Mac.</li>
+          <li>The Licence pane can start the 14-day trial directly, and the app shows the current price: £4.99 once for three Macs.</li>
+          <li>Resizing a window from its top edge no longer snaps it, and the four corner positions show their icons again.</li>
+        </ul>
+      ]]></description>
+      <enclosure
+        url="https://bhopstudio.com/redock/Redock-1.9.4.dmg"
+        sparkle:version="14"
+        sparkle:shortVersionString="1.9.4"
+        sparkle:edSignature="pE6P//22UYkTURBdaXKG73pG5/ySKUbTOQR3+hp0mJDR94EOwejXcCT+KMCLQV8q6ZEhotAmN3souE1lpR9BDg=="
+        length="3933868"
+        type="application/octet-stream" />
+    </item>
+
+    <item>
       <title>Version 1.9.3</title>
       <pubDate>Sun, 23 Aug 2026 14:48:24 +0100</pubDate>
       <sparkle:version>13</sparkle:version>

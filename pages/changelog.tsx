@@ -7,9 +7,23 @@ import Link from "next/link";
 
 const changelog: ChangelogEntry[] = [
   {
+    version: "1.9.4",
+    date: "November 2026",
+    tag: "latest",
+    changes: [
+      { type: "fixed", text: "App Rules now apply every time Redock starts. Before, a rule only fired once you had opened the App Rules settings in that session." },
+      { type: "improved", text: "A newly saved layout restores itself when its displays are connected again. Each layout can still be switched to manual in Workspaces settings." },
+      { type: "fixed", text: "Picking a clipboard item pastes into the app you were working in. The popup now closes before the paste is sent." },
+      { type: "fixed", text: "Deactivating a licence on one Mac frees that seat straight away, so the licence can move to a new Mac without contacting support." },
+      { type: "improved", text: "The Licence pane can start the 14-day trial directly, and the app shows the current price: £4.99 once for three Macs." },
+      { type: "fixed", text: "Drag to snap checks that the window is really being moved, so resizing a window from its top edge no longer snaps it. The four corner positions show their icons again." },
+      { type: "improved", text: "Clipboard items over the free limit are hidden, not deleted, and come back when Pro is active. Recording a shortcut no longer triggers the shortcut you are replacing." },
+    ],
+  },
+  {
     version: "1.9.3",
     date: "August 2026",
-    tag: "latest",
+    tag: "stable",
     changes: [
       { type: "improved", text: "Redock is now signed with a Developer ID and notarised by Apple. It opens normally on first launch with no right-click Open step or Privacy & Security detour." },
       { type: "fixed", text: "The price shown inside the app now matches checkout: £19.99 once for three Macs." },
